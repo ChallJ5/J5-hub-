@@ -1,0 +1,197 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- --- WHITELIST SYSTEM ---
+local WhitelistedIDs = {
+    [10722484801] = true,
+    [8437840045] = true,
+    [7495983302] = true -- Added back
+}
+
+if not WhitelistedIDs[LocalPlayer.UserId] then
+    warn("This J5 script ur not whitelisted")
+    
+    local msg = Instance.new("Hint")
+    msg.Parent = game:GetService("CoreGui")
+    msg.Text = "This J5 script ur not whitelisted (ID: " .. tostring(LocalPlayer.UserId) .. ")"
+    
+    task.delay(5, function()
+        msg:Destroy()
+    end)
+    return 
+end
+
+-- --- START OF MAIN SCRIPT ---
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+-- Global States
+getgenv().KillAllActive = false
+getgenv().AutoCycleActive = false
+
+-- List of Custom Names
+local CustomNames = {
+    "Amari baker", "Desire🏹", "[☔️]Hate", "🪐ASTRO", "🦇Meo", "🪓Zentra", 
+    "🩸 Scar", "🌪Taz", "⛷ Aodi", "💋Aury", "🔪Grimmy", "☁️Bengal", 
+    "😈Da Reaper", "💥RxckZ", "🥶DRIPZ", "👑Réàper", "🎸 Perc", 
+    "🛰Xàst", "🚷 Dan", "🚷 Toxic", "🛰 Rackzz", "🗽 Zez", "🗽 Vert", 
+    "🌸 Rula", "🎸 robbý", "表演 Kahv", "⚔️ Rocka", "🦇 Téc", "☦️ Autø", 
+    "ŤREÑCĦ $", "Trēndz", "Rizzi Gzz", "Evil", "DRIP", "Blikxz", "Tae $", "Freshy ❄️"
+}
+
+local currentNameIndex = 1
+local manualCustomName = ""
+
+-- --- THE CORE SYNC FUNCTION ---
+local function updateMyBodyTags(customText)
+    local char = LocalPlayer.Character
+    if not char then return end
+    local head = char:FindFirstChild("Head")
+    if not head then return end
+
+    local newName = customText or (manualCustomName ~= "" and manualCustomName) or CustomNames[currentNameIndex]
+    local fixedWhite = Color3.fromRGB(255, 255, 255)
+
+    local rankTag = head:FindFirstChild("RankTag")
+    if rankTag and rankTag:FindFirstChild("MainFrame") and rankTag.MainFrame:FindFirstChild("NameLabel") then
+        rankTag.MainFrame.NameLabel.Text = "Matrixconfig"
+        rankTag.MainFrame.NameLabel.TextColor3 = fixedWhite
+    end
+    
+    local nameTag = head:FindFirstChild("NameTag")
+    if nameTag and nameTag:FindFirstChild("MainFrame") and nameTag.MainFrame:FindFirstChild("NameLabel") then
+        nameTag.MainFrame.NameLabel.Text = newName
+        nameTag.MainFrame.NameLabel.TextColor3 = fixedWhite
+    end
+end
+
+-- --- FAST RANDOM CYCLE LOGIC ---
+task.spawn(function()
+    while true do
+        task.wait(0.3)
+        if getgenv().AutoCycleActive then
+            manualCustomName = "" 
+            currentNameIndex = math.random(1, #CustomNames)
+            updateMyBodyTags()
+        end
+    end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+    task.wait(1.5) 
+    updateMyBodyTags()
+end)
+
+-- --- GUI SETUP ---
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.Name = "J5Hub_Short"
+ScreenGui.ResetOnSpawn = false
+
+local OpenBtn = Instance.new("TextButton", ScreenGui)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+OpenBtn.Position = UDim2.new(0, 10, 0.5, -15)
+OpenBtn.Size = UDim2.new(0, 80, 0, 35)
+OpenBtn.Font = Enum.Font.GothamBold
+OpenBtn.Text = "J5 MENU"
+OpenBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+OpenBtn.Visible = false
+Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", OpenBtn).Color = Color3.fromRGB(80, 80, 80)
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 300, 0, 480) 
+MainFrame.Active = true
+MainFrame.Draggable = true 
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Color = Color3.fromRGB(50, 50, 50)
+MainStroke.Thickness = 2
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.BackgroundTransparency = 1
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "J5👑 HUB"
+Title.TextColor3 = Color3.fromRGB(200, 200, 200)
+Title.TextSize = 18
+
+local CloseBtn = Instance.new("TextButton", MainFrame)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+CloseBtn.Position = UDim2.new(0.88, 0, 0.03, 0)
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(180, 0, 0)
+Instance.new("UICorner", CloseBtn)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    OpenBtn.Visible = true
+end)
+OpenBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    OpenBtn.Visible = false
+end)
+
+local function CreateToggle(text, pos, callback)
+    local b = Instance.new("TextButton", MainFrame)
+    b.Size = UDim2.new(0.85, 0, 0, 34) 
+    b.Position = pos
+    b.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    b.Font = Enum.Font.GothamBold
+    b.Text = text .. ": OFF"
+    b.TextColor3 = Color3.fromRGB(160, 160, 160)
+    b.TextSize = 10 
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+    local s = Instance.new("UIStroke", b)
+    s.Color = Color3.fromRGB(60, 60, 60)
+    
+    local active = false
+    b.MouseButton1Click:Connect(function()
+        active = not active
+        b.Text = text .. ": " .. (active and "ON" or "OFF")
+        b.TextColor3 = active and Color3.new(0, 1, 0) or Color3.fromRGB(160, 160, 160)
+        s.Color = active and Color3.new(0, 1, 0) or Color3.fromRGB(60, 60, 60)
+        callback(active)
+    end)
+    return b
+end
+
+-- --- INPUT & BUTTONS ---
+
+local NameInput = Instance.new("TextBox", MainFrame)
+NameInput.Size = UDim2.new(0.85, 0, 0, 34)
+NameInput.Position = UDim2.new(0.075, 0, 0.08, 0)
+NameInput.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+NameInput.PlaceholderText = "Type Custom Name..."
+NameInput.Text = ""
+NameInput.Font = Enum.Font.GothamBold
+NameInput.TextColor3 = Color3.new(1,1,1)
+NameInput.TextSize = 12
+Instance.new("UICorner", NameInput)
+
+local SetNameBtn = Instance.new("TextButton", MainFrame)
+SetNameBtn.Size = UDim2.new(0.85, 0, 0, 30)
+SetNameBtn.Position = UDim2.new(0.075, 0, 0.16, 0)
+SetNameBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+SetNameBtn.Text = "SET MANUAL NAME"
+SetNameBtn.TextColor3 = Color3.new(1,1,1)
+SetNameBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", SetNameBtn)
+
+SetNameBtn.MouseButton1Click:Connect(function()
+    manualCustomName = NameInput.Text
+    getgenv().AutoCycleActive = false
+    updateMyBodyTags()
+end)
+
+CreateToggle("CYCLE NAMES (RANDOM)", UDim2.new(0.075, 0, 0.25, 0), function(state)
+    getgenv().AutoCycleActive = state
+end)
+
+CreateToggle("KILL ALL", UDim2.new(0.075, 0, 0.35, 0), function(state)
+    getgenv().KillAllActive = state
+end)
